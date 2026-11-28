@@ -1,13 +1,25 @@
-# Développement : lu automatiquement par « docker compose » après compose.yaml
+# Surcharge de développement, appliquée automatiquement après compose.yaml
 services:
   php:
     volumes:
-      # Le code de back/ est lu directement par le conteneur
+      # Code source monté depuis l'hôte
       - ./back:/app
-      # var/ (cache, logs) reste dans le conteneur : plus rapide
+      # Cache et logs conservés dans le conteneur (performances)
       - /app/var
 
   database:
     ports:
-      # Accès à la base depuis PhpStorm
+      # Accès depuis l'hôte (client SQL)
       - "5432:5432"
+
+  front:
+    image: node:lts-alpine
+    # UID 1000 : fichiers créés avec l'utilisateur de l'hôte
+    user: node
+    working_dir: /app
+    volumes:
+      - ./front:/app
+    # Serveur de développement Vite, exposé hors du conteneur
+    command: npm run dev -- --host
+    ports:
+      - "5173:5173"
