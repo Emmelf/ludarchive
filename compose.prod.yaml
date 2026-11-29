@@ -1,0 +1,17 @@
+# Production : docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+services:
+  php:
+    build:
+      target: prod
+      # Le Dockerfile du back accède aussi au dossier front/ pour construire l'interface
+      additional_contexts:
+        front: ./front
+    restart: unless-stopped
+    environment:
+      # Secrets définis dans le fichier .env du serveur (non versionné)
+      APP_SECRET: ${APP_SECRET:?APP_SECRET manquant}
+
+  database:
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}

@@ -1,12 +1,21 @@
 {
-    # Ne pas installer le certificat local dans le conteneur
-    skip_install_trust
+	# Ne pas installer le certificat local dans le conteneur
+	skip_install_trust
 }
 
 {$SERVER_NAME:localhost} {
-    root /app/public
-    encode zstd br gzip
+	encode zstd br gzip
 
-    # Exécute PHP et renvoie vers public/index.php les URL qui ne sont pas des fichiers
-    php_server
+	# API Symfony
+	handle /api/* {
+		root /app/public
+		php_server
+	}
+
+	# Interface React : fichiers statiques, index.html pour les autres URL
+	handle {
+		root /app/front
+		try_files {path} /index.html
+		file_server
+	}
 }
