@@ -1,0 +1,27 @@
+# Surcharge de développement, appliquée automatiquement après compose.yaml
+services:
+  php:
+    build:
+      target: dev
+    volumes:
+      # Code source monté depuis l'hôte
+      - ./back:/app
+      # Cache et logs conservés dans le conteneur (performances)
+      - /app/var
+
+  database:
+    ports:
+      # Accès depuis l'hôte (client SQL)
+      - "5432:5432"
+
+  front:
+    image: node:lts-alpine
+    # UID 1000 : fichiers créés avec l'utilisateur de l'hôte
+    user: node
+    working_dir: /app
+    volumes:
+      - ./front:/app
+    # Serveur de développement Vite, exposé hors du conteneur
+    command: npm run dev -- --host
+    ports:
+      - "5173:5173"

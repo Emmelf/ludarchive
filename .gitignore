@@ -1,0 +1,4 @@
+# Jetbrains IDEs
+/.idea/
+# Secrets du serveur
+/.env
