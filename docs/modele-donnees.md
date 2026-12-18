@@ -16,6 +16,7 @@ Type : A alphabétique, N numérique, AN alphanumérique, D date.
 | date_sortie_jeu | date de première sortie                      | D    |            | facultative         |
 | type_jeu        | jeu principal, remake, remaster ou extension | A    | 20         | obligatoire         |
 | jaquette_jeu    | code de l'image chez IGDB                    | AN   | 50         | facultative         |
+| donnees_igdb    | réponse brute d'IGDB pour ce jeu             | JSON |            | obligatoire         |
 
 ### PLATEFORME
 
@@ -70,3 +71,6 @@ Clé primaire soulignée sur le schéma, clé étrangère précédée de `#`.
 
 Contraintes : les `id_igdb_*` et `slug_jeu` sont uniques ; `id_jeu_base` est facultatif (un jeu qui n'est pas une
 extension n'a pas de jeu de base).
+
+- **donnees_igdb en JSON.** La réponse d'IGDB est conservée telle quelle (colonne JSONB) : un jeu peut être relu sans
+  rappeler IGDB, et de nouveaux champs deviennent exploitables sans modifier le schéma.
