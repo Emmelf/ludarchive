@@ -35,6 +35,13 @@ final class ImportGameCommand
             $result->game->getTitle(),
             $result->game->getIgdbId(),
         ));
+        $io->text([
+            \sprintf('Portages et éditions fusionnés : %d', $result->mergedVersionCount),
+            \sprintf(
+                'Plateformes ajoutées par ces versions : %s',
+                [] === $result->addedPlatformNames ? 'aucune' : implode(', ', $result->addedPlatformNames),
+            ),
+        ]);
 
         return Command::SUCCESS;
     }

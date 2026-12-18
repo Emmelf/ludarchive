@@ -121,3 +121,20 @@ variables d'environnement (SEC-5).
 | Port, Update, Bundle avec `version_parent` | Game of the Year Edition       | pas de fiche ; plateformes ajoutées au jeu de base (F10.2)           |
 | Expansion, Standalone Expansion            | Blood and Wine                 | importée avec son jeu (F10.5, après MVP), affichée sur sa fiche (F7) |
 | Bundle sans `version_parent`, Mod          | The Witcher 3 + Dark Souls III | ignoré                                                               |
+
+Rattachement des portages et des éditions (F10.2) :
+
+- La recherche par nom ne retient qu'un jeu de type Main Game sans `version_parent` : une édition, même typée Main Game
+  par IGDB, ne devient jamais une fiche.
+- Est une **version** du jeu de base, sans fiche, tout jeu :
+  - dont `version_parent` désigne un jeu de la chaîne (éditions, quel que soit leur type, sauf ceux de la règle suivante) ;
+  - de type Port ou Update dont `parent_game` désigne un jeu de la chaîne.
+- Extension, Standalone Expansion, Remake, Remaster et Mod ne sont jamais des versions. Les autres jeux liés par
+  `parent_game` (DLC, Bundle) sont ignorés.
+- Les chaînes sont suivies de proche en proche (une édition d'un portage remonte jusqu'au jeu de base) : une requête
+  `where version_parent = (ids) | parent_game = (ids);` par niveau, 10 niveaux au plus. Un jeu déjà rencontré n'est
+  jamais traité deux fois, ce qui empêche une boucle infinie si les données IGDB contiennent un cycle.
+- Les plateformes des versions sont ajoutées à celles du jeu de base, sans doublon ; elles sont recalculées à chaque
+  réimport.
+- Identifiants `game_type` utilisés : Main Game 0, Expansion 2, Bundle 3, Standalone Expansion 4, Mod 5, Remake 8,
+  Remaster 9, Port 11, Update 14 (valeurs de l'énumération `category`, dépréciée au profit de `game_type`).

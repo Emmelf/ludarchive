@@ -24,6 +24,34 @@ final class GameImporter
      */
     public const int MAIN_GAME_TYPE_ID = 0;
 
+    /**
+     * Autres identifiants de game_type utilisés, repris de l'énumération category qu'il remplace.
+     */
+    public const int EXPANSION_TYPE_ID = 2;
+    public const int STANDALONE_EXPANSION_TYPE_ID = 4;
+    public const int MOD_TYPE_ID = 5;
+    public const int REMAKE_TYPE_ID = 8;
+    public const int REMASTER_TYPE_ID = 9;
+    public const int PORT_TYPE_ID = 11;
+    public const int UPDATE_TYPE_ID = 14;
+
+    /** Types qui ont leur propre fiche ou sont ignorés : jamais fusionnés dans le jeu de base. */
+    private const array NOT_A_VERSION_TYPE_IDS = [
+        self::EXPANSION_TYPE_ID,
+        self::STANDALONE_EXPANSION_TYPE_ID,
+        self::MOD_TYPE_ID,
+        self::REMAKE_TYPE_ID,
+        self::REMASTER_TYPE_ID,
+    ];
+
+    /** Types rattachés par parent_game (les autres jeux liés par parent_game : DLC, extensions, bundles). */
+    private const array PARENT_GAME_VERSION_TYPE_IDS = [self::PORT_TYPE_ID, self::UPDATE_TYPE_ID];
+
+    /** Garde-fou : nombre maximal de niveaux suivis dans les chaînes de versions. */
+    private const int MAX_VERSION_DEPTH = 10;
+
+    private const string VERSION_FIELDS = 'id, name, game_type, parent_game, version_parent, platforms.id, platforms.name';
+
     private const string FIELDS = 'id, name, slug, summary, first_release_date, game_type, cover.image_id, '
         .'platforms.id, platforms.name, genres.id, genres.name, '
         .'involved_companies.company.id, involved_companies.company.name, '
@@ -54,7 +82,7 @@ final class GameImporter
     public function importByName(string $name): ?GameImportResult
     {
         $query = \sprintf(
-            'search "%s"; fields %s; where game_type = %d; limit 1;',
+            'search "%s"; fields %s; where game_type = %d & version_parent = null; limit 1;',
             self::escape($name),
             self::FIELDS,
             self::MAIN_GAME_TYPE_ID,
@@ -88,9 +116,21 @@ final class GameImporter
             ->setRawData($data);
 
         // Les relations reflètent IGDB : on les vide avant de les reconstruire.
+        // Plateformes du jeu de base, puis celles de ses portages et éditions (F10.2).
         $game->getPlatforms()->clear();
         foreach (self::items($data, 'platforms') as $item) {
             $game->addPlatform($this->platform($item));
+        }
+        $versions = $this->findVersions($igdbId);
+        $addedPlatformNames = [];
+        foreach ($versions as $version) {
+            foreach (self::items($version, 'platforms') as $item) {
+                $platform = $this->platform($item);
+                if (!$game->getPlatforms()->contains($platform)) {
+                    $game->addPlatform($platform);
+                    $addedPlatformNames[] = (string) $platform->getName();
+                }
+            }
         }
 
         $game->getGenres()->clear();
@@ -116,7 +156,69 @@ final class GameImporter
 
         $this->entityManager->flush();
 
-        return new GameImportResult($game, $created);
+        return new GameImportResult($game, $created, \count($versions), $addedPlatformNames);
+    }
+
+    /**
+     * Portages et éditions du jeu de base, en suivant les chaînes parent_game et version_parent
+     * (une édition d'un portage remonte jusqu'au jeu de base).
+     *
+     * Parcours en largeur : chaque tour demande à IGDB les jeux rattachés au tour précédent. Les identifiants déjà vus
+     * ne sont jamais redemandés, ce qui empêche une boucle infinie si les données IGDB contiennent un cycle.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function findVersions(int $baseGameId): array
+    {
+        $versions = [];
+        $seen = [$baseGameId => true];
+        $parentIds = [$baseGameId];
+
+        for ($depth = 0; [] !== $parentIds && $depth < self::MAX_VERSION_DEPTH; ++$depth) {
+            $ids = implode(',', $parentIds);
+            $candidates = $this->igdbClient->query('games', \sprintf(
+                'fields %s; where version_parent = (%s) | parent_game = (%s); limit 500;',
+                self::VERSION_FIELDS,
+                $ids,
+                $ids,
+            ));
+
+            $nextParentIds = [];
+            foreach ($candidates as $candidate) {
+                $id = self::toInt($candidate['id'] ?? null);
+                if (isset($seen[$id]) || !self::isVersionOf($candidate, $parentIds)) {
+                    continue;
+                }
+                $seen[$id] = true;
+                $versions[] = $candidate;
+                $nextParentIds[] = $id;
+            }
+            $parentIds = $nextParentIds;
+        }
+
+        return $versions;
+    }
+
+    /**
+     * Un jeu est une version (pas de fiche) s'il est l'édition d'un jeu de la chaîne (version_parent),
+     * ou un portage ou une mise à jour d'un jeu de la chaîne (parent_game).
+     *
+     * @param array<string, mixed> $candidate
+     * @param list<int>            $parentIds
+     */
+    private static function isVersionOf(array $candidate, array $parentIds): bool
+    {
+        $type = $candidate['game_type'] ?? null;
+        if (\in_array($type, self::NOT_A_VERSION_TYPE_IDS, true)) {
+            return false;
+        }
+
+        if (\in_array($candidate['version_parent'] ?? null, $parentIds, true)) {
+            return true;
+        }
+
+        return \in_array($type, self::PARENT_GAME_VERSION_TYPE_IDS, true)
+            && \in_array($candidate['parent_game'] ?? null, $parentIds, true);
     }
 
     /**
