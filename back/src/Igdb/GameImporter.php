@@ -121,9 +121,15 @@ final class GameImporter
         foreach (self::items($data, 'platforms') as $item) {
             $game->addPlatform($this->platform($item));
         }
-        foreach ($this->findVersions($igdbId) as $version) {
+        $versions = $this->findVersions($igdbId);
+        $addedPlatformNames = [];
+        foreach ($versions as $version) {
             foreach (self::items($version, 'platforms') as $item) {
-                $game->addPlatform($this->platform($item));
+                $platform = $this->platform($item);
+                if (!$game->getPlatforms()->contains($platform)) {
+                    $game->addPlatform($platform);
+                    $addedPlatformNames[] = (string) $platform->getName();
+                }
             }
         }
 
@@ -150,7 +156,7 @@ final class GameImporter
 
         $this->entityManager->flush();
 
-        return new GameImportResult($game, $created);
+        return new GameImportResult($game, $created, \count($versions), $addedPlatformNames);
     }
 
     /**

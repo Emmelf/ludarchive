@@ -48,6 +48,8 @@ final class GameImporterTest extends TestCase
         self::assertSame(self::witcher3(), $game->getRawData());
 
         self::assertSame(['PC', 'PlayStation 4'], self::platformNames($game));
+        self::assertSame(0, $result->mergedVersionCount);
+        self::assertSame([], $result->addedPlatformNames);
         self::assertSame(['Role-playing (RPG)'], $game->getGenres()->map(static fn ($g) => $g->getName())->getValues());
         self::assertSame(['CD Projekt RED'], $game->getDevelopers()->map(static fn (Company $c) => $c->getName())->getValues());
         self::assertSame(['CD Projekt RED', 'Bandai Namco'], $game->getPublishers()->map(static fn (Company $c) => $c->getName())->getValues());
@@ -103,10 +105,13 @@ final class GameImporterTest extends TestCase
             self::version(10, 'The Witcher 3: Wild Hunt (Switch)', GameImporter::PORT_TYPE_ID, parentGame: self::BASE_ID, platforms: [[130, 'Nintendo Switch']]),
         ]);
 
-        $game = $importer->importByName('The Witcher 3')?->game;
+        $result = $importer->importByName('The Witcher 3');
 
-        self::assertNotNull($game);
+        self::assertNotNull($result);
+        $game = $result->game;
         self::assertSame(['PC', 'PlayStation 4', 'Nintendo Switch'], self::platformNames($game));
+        self::assertSame(1, $result->mergedVersionCount);
+        self::assertSame(['Nintendo Switch'], $result->addedPlatformNames);
         self::assertSame([$game], self::persistedGames($this->persisted), 'aucun Game pour le portage');
     }
 
@@ -117,10 +122,12 @@ final class GameImporterTest extends TestCase
             self::version(20, 'The Witcher 3: Game of the Year Edition', GameImporter::MAIN_GAME_TYPE_ID, versionParent: self::BASE_ID, platforms: [[6, 'PC'], [48, 'PlayStation 4']]),
         ]);
 
-        $game = $importer->importByName('The Witcher 3')?->game;
+        $result = $importer->importByName('The Witcher 3');
 
-        self::assertNotNull($game);
-        self::assertSame(['PC', 'PlayStation 4'], self::platformNames($game));
+        self::assertNotNull($result);
+        self::assertSame(['PC', 'PlayStation 4'], self::platformNames($result->game));
+        self::assertSame(1, $result->mergedVersionCount);
+        self::assertSame([], $result->addedPlatformNames);
         self::assertCount(1 + 2 + 1 + 2, $this->persisted, 'aucune plateforme ni aucun Game en plus');
     }
 
@@ -132,10 +139,13 @@ final class GameImporterTest extends TestCase
             self::version(11, 'The Witcher 3: Complete Edition (Switch 2)', GameImporter::MAIN_GAME_TYPE_ID, versionParent: 10, platforms: [[508, 'Nintendo Switch 2']]),
         ]);
 
-        $game = $importer->importByName('The Witcher 3')?->game;
+        $result = $importer->importByName('The Witcher 3');
 
-        self::assertNotNull($game);
+        self::assertNotNull($result);
+        $game = $result->game;
         self::assertSame(['PC', 'PlayStation 4', 'Nintendo Switch', 'Nintendo Switch 2'], self::platformNames($game));
+        self::assertSame(2, $result->mergedVersionCount);
+        self::assertSame(['Nintendo Switch', 'Nintendo Switch 2'], $result->addedPlatformNames);
         self::assertSame([$game], self::persistedGames($this->persisted));
     }
 
@@ -148,10 +158,11 @@ final class GameImporterTest extends TestCase
             self::version(32, 'Mod HD', GameImporter::MOD_TYPE_ID, versionParent: self::BASE_ID, platforms: [[3, 'Linux']]),
         ]);
 
-        $game = $importer->importByName('The Witcher 3')?->game;
+        $result = $importer->importByName('The Witcher 3');
 
-        self::assertNotNull($game);
-        self::assertSame(['PC', 'PlayStation 4'], self::platformNames($game));
+        self::assertNotNull($result);
+        self::assertSame(['PC', 'PlayStation 4'], self::platformNames($result->game));
+        self::assertSame(0, $result->mergedVersionCount);
     }
 
     public function testUnCycleNeBloquePas(): void
