@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+/* Charte graphique : mêmes noms que les variables Figma, « / » remplacé par « - » */
+@theme {
+  --color-fond-page: #0e1014;
+  --color-fond-surface: #171a21;
+  --color-fond-eleve: #20242d;
+  --color-fond-survol: #2a2f3a;
+  --color-fond-spoiler: #3a3f4b;
+
+  --color-bordure-defaut: #2c313c;
+  --color-bordure-forte: #3a4150;
+
+  --color-texte-principal: #eceef2;
+  --color-texte-secondaire: #9ba3af;
+  --color-texte-corps: #c4c9d2;
+  --color-texte-placeholder: #757575;
+  --color-texte-jaquette: #8f87ad;
+  --color-texte-sur-accent: #ffffff;
+
+  --color-accent-defaut: #7c3aed;
+  --color-accent-survol: #6d28d9;
+  --color-accent-clair: #a78bfa;
+  --color-accent-doux-fond: #262040;
+  --color-accent-doux-bordure: #3a3354;
+
+  --color-note-etoile: #fbbf24;
+  --color-note-etoile-vide: #5a6070;
+
+  --color-etat-succes: #22c55e;
+  --color-etat-erreur: #ef4444;
+
+  --color-avatar-vert: #4ade80;
+  --color-avatar-orange: #fb923c;
+  --color-avatar-lavande: #c4b5fd;
+
+  --font-titre: "Space Grotesk Variable", sans-serif;
+  --font-texte: "Inter Variable", sans-serif;
+}
+
+/* Thème sombre uniquement */
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-fond-page font-texte text-texte-principal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-titre;
+  }
+}
