@@ -39,19 +39,19 @@ de travail qu'une application Symfony monolithique (Twig). Ce coût est absorbé
 
 ## 2. Technologies
 
-| Rôle                   | Choix                  | Justification                                                                                                                                            |
-|------------------------|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Langage back           | PHP 8.6                | Dernière version stable                                                                                                                                  |
-| Framework back         | Symfony 7.4 LTS        | Imposé (SOC-1) ; support jusqu'en novembre 2029                                                                                                          |
-| Accès aux données      | Doctrine ORM           | ORM standard de Symfony                                                                                                                                  |
-| Interface              | React 19, Vite         | Bibliothèque la plus répandue pour les SPA ; Vite est l'outil de build de référence                                                                      |
-| Styles et composants   | Tailwind CSS, HeroUI   | Framework CSS le plus répandu ; composants accessibles (React Aria), personnalisables par thème, avec un kit Figma officiel pour les maquettes           |
-| Base de données        | PostgreSQL 19          | Relationnelle (SOC-2) ; préférée à MySQL et MariaDB pour son type JSONB, indexable et interrogeable, et sa recherche plein texte configurable par langue |
-| Conteneurs             | Docker, Docker Compose | Imposé (SOC-3)                                                                                                                                           |
-| Intégration continue   | GitHub Actions         | Intégré au dépôt GitHub                                                                                                                                  |
-| Emails transactionnels | Brevo, offre gratuite  | 300 emails par jour, API et SMTP                                                                                                                         |
-| Données des jeux       | API IGDB (Twitch)      | Base de jeux la plus complète, gratuite pour un usage non commercial                                                                                     |
-| Hébergement            | VPS OVH                | Serveur dédié au projet, compatible Docker                                                                                                               |
+| Rôle                   | Choix                     | Justification                                                                                                                                            |
+|------------------------|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Langage back           | PHP 8.6                   | Dernière version stable                                                                                                                                  |
+| Framework back         | Symfony 7.4 LTS           | Imposé (SOC-1) ; support jusqu'en novembre 2029                                                                                                          |
+| Accès aux données      | Doctrine ORM              | ORM standard de Symfony                                                                                                                                  |
+| Interface              | React 19, Vite            | Bibliothèque la plus répandue pour les SPA ; Vite est l'outil de build de référence                                                                      |
+| Styles et composants   | Tailwind CSS, Headless UI | Framework CSS le plus répandu ; composants accessibles (React Aria), personnalisables par thème, Headless UI pour l'accessibilité des composants         |
+| Base de données        | PostgreSQL 19             | Relationnelle (SOC-2) ; préférée à MySQL et MariaDB pour son type JSONB, indexable et interrogeable, et sa recherche plein texte configurable par langue |
+| Conteneurs             | Docker, Docker Compose    | Imposé (SOC-3)                                                                                                                                           |
+| Intégration continue   | GitHub Actions            | Intégré au dépôt GitHub                                                                                                                                  |
+| Emails transactionnels | Brevo, offre gratuite     | 300 emails par jour, API et SMTP                                                                                                                         |
+| Données des jeux       | API IGDB (Twitch)         | Base de jeux la plus complète, gratuite pour un usage non commercial                                                                                     |
+| Hébergement            | VPS OVH                   | Serveur dédié au projet, compatible Docker                                                                                                               |
 
 ## 3. Données
 
@@ -127,8 +127,9 @@ Rattachement des portages et des éditions (F10.2) :
 - La recherche par nom ne retient qu'un jeu de type Main Game sans `version_parent` : une édition, même typée Main Game
   par IGDB, ne devient jamais une fiche.
 - Est une **version** du jeu de base, sans fiche, tout jeu :
-  - dont `version_parent` désigne un jeu de la chaîne (éditions, quel que soit leur type, sauf ceux de la règle suivante) ;
-  - de type Port ou Update dont `parent_game` désigne un jeu de la chaîne.
+    - dont `version_parent` désigne un jeu de la chaîne (éditions, quel que soit leur type, sauf ceux de la règle
+      suivante) ;
+    - de type Port ou Update dont `parent_game` désigne un jeu de la chaîne.
 - Extension, Standalone Expansion, Remake, Remaster et Mod ne sont jamais des versions. Les autres jeux liés par
   `parent_game` (DLC, Bundle) sont ignorés.
 - Les chaînes sont suivies de proche en proche (une édition d'un portage remonte jusqu'au jeu de base) : une requête
