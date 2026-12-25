@@ -16,6 +16,23 @@ jobs:
     defaults:
       run:
         working-directory: back
+    # Base PostgreSQL jetable pour les tests fonctionnels, même version que compose.yaml.
+    services:
+      database:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_DB: ludarchive
+          POSTGRES_USER: ludarchive
+          POSTGRES_PASSWORD: ludarchive
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -d ludarchive -U ludarchive"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ludarchive:ludarchive@127.0.0.1:5432/ludarchive?serverVersion=19&charset=utf8
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -26,6 +43,9 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/php-cs-fixer fix --dry-run --diff
       - run: vendor/bin/phpstan analyse --no-progress
+      # Crée la base ludarchive_test (suffixe _test ajouté par doctrine.yaml) et son schéma
+      - run: bin/console doctrine:database:create --env=test --if-not-exists
+      - run: bin/console doctrine:migrations:migrate --env=test --no-interaction
       - run: vendor/bin/phpunit
 
   front:
