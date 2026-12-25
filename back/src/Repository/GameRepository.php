@@ -16,28 +16,23 @@ class GameRepository extends ServiceEntityRepository
         parent::__construct($registry, Game::class);
     }
 
-    //    /**
-    //     * @return Game[] Returns an array of Game objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('g')
-    //            ->andWhere('g.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('g.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?Game
-    //    {
-    //        return $this->createQueryBuilder('g')
-    //            ->andWhere('g.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    /**
+     * Charge un jeu et toutes les relations affichées sur sa fiche en une seule requête,
+     * pour éviter une requête par relation (problème N+1).
+     */
+    public function findOneBySlugWithDetails(string $slug): ?Game
+    {
+        return $this->createQueryBuilder('g')
+            ->addSelect('developer', 'publisher', 'platform', 'genre', 'baseGame', 'expansion')
+            ->leftJoin('g.developers', 'developer')
+            ->leftJoin('g.publishers', 'publisher')
+            ->leftJoin('g.platforms', 'platform')
+            ->leftJoin('g.genres', 'genre')
+            ->leftJoin('g.baseGame', 'baseGame')
+            ->leftJoin('g.expansions', 'expansion')
+            ->andWhere('g.slug = :slug')
+            ->setParameter('slug', $slug)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }

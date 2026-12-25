@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+/* Charte graphique : mêmes noms que les variables Figma, « / » remplacé par « - » */
+@theme {
+  --color-fond-page: #0e1014;
+  --color-fond-surface: #171a21;
+  --color-fond-eleve: #20242d;
+  --color-fond-survol: #2a2f3a;
+  --color-fond-spoiler: #3a3f4b;
+
+  --color-bordure-defaut: #2c313c;
+  --color-bordure-forte: #3a4150;
+
+  --color-texte-principal: #eceef2;
+  --color-texte-secondaire: #9ba3af;
+  --color-texte-corps: #c4c9d2;
+  --color-texte-placeholder: #757575;
+  --color-texte-jaquette: #8f87ad;
+  --color-texte-sur-accent: #ffffff;
+
+  --color-accent-defaut: #7c3aed;
+  --color-accent-survol: #6d28d9;
+  --color-accent-clair: #a78bfa;
+  --color-accent-doux-fond: #262040;
+  --color-accent-doux-bordure: #3a3354;
+
+  --color-note-etoile: #fbbf24;
+  --color-note-etoile-vide: #5a6070;
+
+  --color-etat-succes: #22c55e;
+  --color-etat-erreur: #ef4444;
+
+  --color-avatar-vert: #4ade80;
+  --color-avatar-orange: #fb923c;
+  --color-avatar-lavande: #c4b5fd;
+
+  --font-heading: "Space Grotesk Variable", sans-serif;
+  --font-body: "Inter Variable", sans-serif;
+}
+
+/* Thème sombre uniquement */
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  /* Tailwind 4 remet les boutons au curseur par défaut : main pour tout bouton actif */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  body {
+    @apply bg-fond-page font-body text-texte-principal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+  }
+}
+
+/* Fond du bandeau, d'après la section « Section » du Figma (220 px en mobile, 340 px en desktop) :
+   voile sombre, halo violet en haut à droite, dégradé violet foncé vers le fond de page */
+@layer components {
+  .hero-backdrop {
+    background-image:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-fond-page) 10%, transparent) 0%,
+        color-mix(in srgb, var(--color-fond-page) 70%, transparent) 70%,
+        var(--color-fond-page) 100%
+      ),
+      radial-gradient(
+        120% 140% at 75% 0,
+        color-mix(in srgb, var(--color-accent-defaut) 35%, transparent) 0%,
+        transparent 60%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(
+            in srgb,
+            var(--color-accent-doux-fond) 55%,
+            var(--color-fond-page)
+          )
+          0%,
+        var(--color-fond-page) 100%
+      );
+  }
+
+  @media (width >= 64rem) {
+    .hero-backdrop {
+      background-image:
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--color-fond-page) 15%, transparent) 0%,
+          color-mix(in srgb, var(--color-fond-page) 75%, transparent) 65%,
+          var(--color-fond-page) 100%
+        ),
+        radial-gradient(
+          120% 140% at 75% 0,
+          color-mix(in srgb, var(--color-accent-defaut) 35%, transparent) 0%,
+          transparent 60%
+        ),
+        linear-gradient(
+          180deg,
+          color-mix(
+              in srgb,
+              var(--color-accent-doux-fond) 55%,
+              var(--color-fond-page)
+            )
+            0%,
+          var(--color-fond-page) 100%
+        );
+    }
+  }
+}
