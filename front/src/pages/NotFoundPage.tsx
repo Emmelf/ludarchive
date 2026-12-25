@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 function NotFoundPage() {
   return (
-    <main className="p-8">
+    <div className="p-8">
       <h1 className="text-3xl font-bold">Page introuvable</h1>
       <p className="mt-4 text-texte-secondaire">
         Cette adresse ne correspond à aucune page.
@@ -13,7 +13,7 @@ function NotFoundPage() {
       >
         Retour à l'accueil
       </Link>
-    </main>
+    </div>
   );
 }
 

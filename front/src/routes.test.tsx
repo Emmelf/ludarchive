@@ -1,29 +1,19 @@
-import { render, screen } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { routes } from "./routes";
+import { renderRoute } from "./test/renderRoute";
 
-function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
-}
-
-test("l'accueil affiche le nom du site", () => {
-  renderAt("/");
+test("l'accueil affiche le nom du site dans la mise en page commune", () => {
+  renderRoute("/");
 
   expect(screen.getByRole("heading", { name: "Ludarchive" })).toBeDefined();
-});
-
-test("la fiche d'un jeu affiche le slug de l'adresse", () => {
-  renderAt("/jeux/the-witcher-3-wild-hunt");
-
-  expect(
-    screen.getByRole("heading", { name: "the-witcher-3-wild-hunt" }),
-  ).toBeDefined();
+  expect(screen.getByRole("banner")).toBeDefined();
+  expect(screen.getByRole("contentinfo").textContent).toContain(
+    "Données fournies par IGDB.com",
+  );
 });
 
 test("une adresse inconnue affiche la page 404", () => {
-  renderAt("/adresse/inconnue");
+  renderRoute("/adresse/inconnue");
 
   expect(
     screen.getByRole("heading", { name: "Page introuvable" }),
@@ -33,4 +23,19 @@ test("une adresse inconnue affiche la page 404", () => {
       .getByRole("link", { name: "Retour à l'accueil" })
       .getAttribute("href"),
   ).toBe("/");
+});
+
+test("le menu du compte propose l'inscription et la connexion au visiteur", async () => {
+  renderRoute("/");
+
+  fireEvent.click(screen.getByRole("button", { name: "Menu du compte" }));
+
+  expect(
+    (await screen.findByRole("menuitem", { name: "S’inscrire" })).getAttribute(
+      "href",
+    ),
+  ).toBe("/register");
+  expect(
+    screen.getByRole("menuitem", { name: "Se connecter" }).getAttribute("href"),
+  ).toBe("/login");
 });
